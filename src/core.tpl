@@ -441,7 +441,8 @@ details.adv[open] > summary { padding-bottom: 10px; }
         <div class="label">Arpegiador</div>
         <label class="check" for="aOn"><input id="aOn" type="checkbox"> Activar arpegiador</label>
         <label class="sel-field" for="aPre"><span>Preset de arpegio</span><select id="aPre"></select></label>
-        <label class="sel-field" for="aMode"><span>Modo</span><select id="aMode"><option value="up">Subida</option><option value="down">Bajada</option><option value="ud">Sube y baja</option><option value="alt">Alterno</option><option value="rand">Aleatorio</option></select></label>
+        <label class="sel-field" for="aMode"><span>Modo</span><select id="aMode"><option value="up">Subida</option><option value="down">Bajada</option><option value="ud">Sube y baja</option><option value="alt">Alterno</option><option value="rand">Aleatorio</option><option value="cyc">Ciclo de intervalos</option></select></label>
+        <label class="sel-field" for="aCyc"><span>Intervalo del ciclo</span><select id="aCyc"><option value="1">Semitono (12 notas)</option><option value="2">Tono entero (6 notas)</option><option value="3">Tercera menor (4 notas)</option><option value="4">Tercera mayor (3 notas)</option><option value="5" selected>Cuarta (12 notas)</option><option value="6">Tritono (2 notas)</option></select></label>
         <label class="sel-field" for="aChord"><span>Acorde</span><select id="aChord"><option value="tri">Tríada</option><option value="sev">Séptima</option><option value="pow">Quinta (power)</option><option value="sus">Suspendido</option><option value="add9">Novena añadida</option><option value="dim">Disminuido</option><option value="dim7">Disminuido 7ª</option><option value="trit">Tritono (díada)</option></select></label>
         <label class="sel-field" for="aSteps"><span>Notas por vuelta</span><select id="aSteps"><option value="8">Corcheas (8)</option><option value="12">Tresillos (12)</option><option value="16" selected>Semicorcheas (16)</option><option value="24">Tresillos rápidos (24)</option><option value="32">Fusas (32)</option></select></label>
         <label class="sel-field" for="aOct"><span>Octavas</span><select id="aOct"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
@@ -455,17 +456,23 @@ details.adv[open] > summary { padding-bottom: 10px; }
         <label class="field" for="aDec"><span>Caída</span><input id="aDec" type="range" min="5" max="100" value="30"></label>
         <label class="field" for="aVol"><span>Volumen del arpegio</span><input id="aVol" type="range" min="0" max="100" value="60"></label>
         <label class="sel-field" for="aCh"><span>Canal MIDI del arpegio</span><select id="aCh"></select></label>
+        <p class="note">Ciclo de intervalos: en vez de recorrer el acorde, el arpegio parte de la raíz del acorde que suena y salta de a un intervalo fijo, plegando las notas dentro de la octava. Con semitono recorre las 12 notas; con tono entero 6; con tercera menor 4 (el disminuido); con tercera mayor 3 (el aumentado); con cuarta las 12 en orden de cuartas; con tritono solo 2.</p>
         <p class="note">El arpegiador usa el mismo reloj y la misma progresión del bajo (tónica y acordes de la pestaña Bajo). Recorre las notas del acorde que suena en cada vuelta. Va por su propio canal MIDI.</p>
       </div>
 
       <div class="block" data-id="teoria">
         <div class="label">Teoría</div>
-        <label class="sel-field" for="bCircle"><span>Círculo</span><select id="bCircle"><option value="chrom">Cromático</option><option value="fifths">De quintas</option><option value="tonnetz">Tonnetz (espejo)</option><option value="liss">Lissajous (afinación)</option></select></label>
+        <label class="sel-field" for="bCircle"><span>Círculo</span><select id="bCircle"><option value="chrom">Cromático</option><option value="fifths">De quintas</option><option value="tonnetz">Tonnetz (espejo)</option><option value="liss">Lissajous (afinación)</option><option value="rays">Rayos (ciclos)</option><option value="hex">Hexágonos</option><option value="torus">Toro</option></select></label>
+        <label class="check" for="tNeg"><input id="tNeg" type="checkbox"> Espejo (polo negativo)</label>
+        <p class="note">Espejo: refleja las notas del bajo y del arpegio sobre el eje que pasa entre la tónica y la quinta (en Do: Do↔Sol, Re↔Fa, Mi↔Mi♭, La↔Si♭). Cambia el sonido interno, la salida MIDI y la exportación. El patrón dibujado no se modifica.</p>
         <label class="sel-field" for="tMode"><span>Temperamento</span><select id="tMode"><option value="eq">Igual (12 por octava)</option><option value="just">Justo (5 límites)</option></select></label>
         <p class="note">El temperamento afina el sonido interno del bajo y del arpegio: igual (12 notas iguales por octava) o justo (razones puras respecto a la tónica del bajo). La salida MIDI no cambia: las notas se envían iguales.</p>
         <canvas class="theory" id="bTheory" aria-label="Círculo de las 12 notas con la escala, el acorde actual y la progresión."></canvas>
         <div class="chords" id="bChords"></div>
         <p class="note">Los puntos llenos son las notas de la escala; el anillo marca la tónica; el triángulo es el acorde que suena; las flechas siguen la progresión.</p>
+        <p class="note" id="bRayNote" hidden>Rayos: del centro (la tónica) salen once rayos y cada uno es un ciclo de intervalos: +1 y −1 semitono (cromático), ±2 tonos enteros, ±3 terceras menores, ±4 terceras mayores, ±5 cuartas y quintas, y arriba el tritono. Los puntos siguen cada ciclo hacia afuera. Dorado: cromático y tonos enteros; azul: terceras; verde: cuartas y quintas; rojo: tritono. Las notas de la escala se ven llenas y las del acorde que suena llevan borde blanco. Toca una nota para ponerla de tónica.</p>
+        <p class="note" id="bHexNote" hidden>Hexágonos: cada celda es una nota. Los seis vecinos de una celda son su quinta hacia cada lado, su tercera mayor hacia cada lado y su tercera menor hacia cada lado. El color indica el intervalo respecto a la tónica; las notas de la escala se ven llenas y las del acorde que suena llevan borde blanco. Toca una celda para ponerla de tónica.</p>
+        <p class="note" id="bTorNote" hidden>Toro: las 12 notas sobre un toro. Una quinta avanza sobre una espiral que da 3 vueltas en un sentido y 1 en el otro y cierra en 12 pasos (la línea dorada); tres terceras mayores cierran una vuelta. El triángulo blanco es el acorde que suena. Toca una nota para ponerla de tónica.</p>
         <p class="note" id="bLissNote" hidden>Lissajous: dos tonos con razón entera trazan una figura cerrada y quieta. Si la afinación se aparta de esa razón, la figura gira; cuanto más rápido gira, más desafinado está el intervalo (la velocidad está ampliada para verla). En igual, las terceras y quintas giran un poco; en justo quedan quietas dentro de la tonalidad, y los acordes de otros grados sí giran. Las cifras son los centésimos de desviación respecto a la razón pura.</p>
         <p class="note" id="bTonNote" hidden>Tonnetz: cada punto es una nota; subir a la derecha es una quinta, hacia arriba a la derecha una tercera mayor y hacia arriba a la izquierda una tercera menor. Cada triángulo es un acorde (apuntando arriba, mayor; abajo, menor). El espejo (R) es el triángulo vecino que comparte una arista: el acorde relativo. Esa reflexión cae sobre un eje de tritono. P es el paralelo y L el acorde líder.</p>
       </div>
@@ -1117,6 +1124,30 @@ details.adv[open] > summary { padding-bottom: 10px; }
     ["Perfil Ableton Live aplicado. No encontré un puerto MIDI virtual: crea uno (loopMIDI en Windows, IAC en Mac) y elígelo en Salida.", "Ableton Live profile applied. I found no virtual MIDI port: create one (loopMIDI on Windows, IAC on Mac) and choose it in Output.", "Perfil Ableton Live aplicado. Não encontrei uma porta MIDI virtual: crie uma (loopMIDI no Windows, IAC no Mac) e escolha-a em Saída.", "已应用 Ableton Live 配置。未找到虚拟 MIDI 端口：请创建一个（Windows 用 loopMIDI，Mac 用 IAC）并在“输出”中选择。", "Профиль Ableton Live применён. Виртуальный MIDI-порт не найден: создайте его (loopMIDI в Windows, IAC в Mac) и выберите в «Выход»."]
   ].forEach(R);
 
+  [
+    ["Ciclo de intervalos", "Interval cycle", "Ciclo de intervalos", "音程循环", "Цикл интервалов"],
+    ["Intervalo del ciclo", "Cycle interval", "Intervalo do ciclo", "循环音程", "Интервал цикла"],
+    ["Semitono (12 notas)", "Semitone (12 notes)", "Semitom (12 notas)", "半音（12个音）", "Полутон (12 нот)"],
+    ["Tono entero (6 notas)", "Whole tone (6 notes)", "Tom inteiro (6 notas)", "全音（6个音）", "Целый тон (6 нот)"],
+    ["Tercera menor (4 notas)", "Minor third (4 notes)", "Terça menor (4 notas)", "小三度（4个音）", "Малая терция (4 ноты)"],
+    ["Tercera mayor (3 notas)", "Major third (3 notes)", "Terça maior (3 notas)", "大三度（3个音）", "Большая терция (3 ноты)"],
+    ["Cuarta (12 notas)", "Fourth (12 notes)", "Quarta (12 notas)", "四度（12个音）", "Кварта (12 нот)"],
+    ["Tritono (2 notas)", "Tritone (2 notes)", "Trítono (2 notas)", "三全音（2个音）", "Тритон (2 ноты)"],
+    ["Ciclo de intervalos: en vez de recorrer el acorde, el arpegio parte de la raíz del acorde que suena y salta de a un intervalo fijo, plegando las notas dentro de la octava. Con semitono recorre las 12 notas; con tono entero 6; con tercera menor 4 (el disminuido); con tercera mayor 3 (el aumentado); con cuarta las 12 en orden de cuartas; con tritono solo 2.", "Interval cycle: instead of walking through the chord, the arpeggio starts on the root of the sounding chord and jumps by a fixed interval, folding the notes inside the octave. With semitone it walks all 12 notes; with whole tone 6; with minor third 4 (the diminished); with major third 3 (the augmented); with fourth all 12 in the order of fourths; with tritone only 2.", "Ciclo de intervalos: em vez de percorrer o acorde, o arpejo parte da raiz do acorde que soa e salta por um intervalo fixo, dobrando as notas dentro da oitava. Com semitom percorre as 12 notas; com tom inteiro 6; com terça menor 4 (o diminuto); com terça maior 3 (o aumentado); com quarta as 12 na ordem de quartas; com trítono só 2.", "音程循环：琶音不再走和弦音，而是从当前和弦的根音出发，按固定音程跳进，并把音折叠到一个八度内。半音走全部 12 个音；全音 6 个；小三度 4 个（减和弦）；大三度 3 个（增和弦）；四度按四度顺序走 12 个音；三全音只有 2 个。", "Цикл интервалов: вместо обхода аккорда арпеджио берёт основной тон звучащего аккорда и прыгает на фиксированный интервал, сворачивая ноты в пределах октавы. Полутон проходит все 12 нот; целый тон — 6; малая терция — 4 (уменьшённый); большая терция — 3 (увеличенный); кварта — все 12 в порядке кварт; тритон — только 2."]
+  ].forEach(R);
+
+  [
+    ["Rayos (ciclos)", "Rays (cycles)", "Raios (ciclos)", "射线（循环）", "Лучи (циклы)"],
+    ["Hexágonos", "Hexagons", "Hexágonos", "六边形", "Шестиугольники"],
+    ["Toro", "Torus", "Toro", "环面", "Тор"],
+    ["Espejo (polo negativo)", "Mirror (negative pole)", "Espelho (polo negativo)", "镜像（负极）", "Зеркало (негативный полюс)"],
+    ["Espejo: refleja las notas del bajo y del arpegio sobre el eje que pasa entre la tónica y la quinta (en Do: Do↔Sol, Re↔Fa, Mi↔Mi♭, La↔Si♭). Cambia el sonido interno, la salida MIDI y la exportación. El patrón dibujado no se modifica.", "Mirror: reflects the bass and arpeggio notes across the axis between the tonic and the fifth (in C: C↔G, D↔F, E↔E♭, A↔B♭). It changes the internal sound, the MIDI output and the export. The drawn pattern is not modified.", "Espelho: reflete as notas do baixo e do arpejo sobre o eixo entre a tônica e a quinta (em Dó: Dó↔Sol, Ré↔Fá, Mi↔Mi♭, Lá↔Si♭). Muda o som interno, a saída MIDI e a exportação. O padrão desenhado não é modificado.", "镜像：把贝斯和琶音的音沿着主音与五度之间的轴反射（C 调中：C↔G、D↔F、E↔E♭、A↔B♭）。它会改变内部声音、MIDI 输出和导出。绘制的节奏型不会被修改。", "Зеркало: отражает ноты баса и арпеджио относительно оси между тоникой и квинтой (в До: До↔Соль, Ре↔Фа, Ми↔Ми♭, Ля↔Си♭). Меняет внутренний звук, MIDI-выход и экспорт. Нарисованный паттерн не изменяется."],
+    ["Espejo activo", "Mirror on", "Espelho ativo", "镜像已开启", "Зеркало включено"],
+    ["Rayos: del centro (la tónica) salen once rayos y cada uno es un ciclo de intervalos: +1 y −1 semitono (cromático), ±2 tonos enteros, ±3 terceras menores, ±4 terceras mayores, ±5 cuartas y quintas, y arriba el tritono. Los puntos siguen cada ciclo hacia afuera. Dorado: cromático y tonos enteros; azul: terceras; verde: cuartas y quintas; rojo: tritono. Las notas de la escala se ven llenas y las del acorde que suena llevan borde blanco. Toca una nota para ponerla de tónica.", "Rays: eleven rays leave the centre (the tonic) and each is an interval cycle: +1 and −1 semitone (chromatic), ±2 whole tones, ±3 minor thirds, ±4 major thirds, ±5 fourths and fifths, and the tritone on top. The dots follow each cycle outwards. Gold: chromatic and whole tones; blue: thirds; green: fourths and fifths; red: tritone. Scale notes are filled and the notes of the sounding chord have a white border. Tap a note to make it the tonic.", "Raios: do centro (a tônica) saem onze raios e cada um é um ciclo de intervalos: +1 e −1 semitom (cromático), ±2 tons inteiros, ±3 terças menores, ±4 terças maiores, ±5 quartas e quintas, e em cima o trítono. Os pontos seguem cada ciclo para fora. Dourado: cromático e tons inteiros; azul: terças; verde: quartas e quintas; vermelho: trítono. As notas da escala aparecem cheias e as do acorde que soa têm borda branca. Toque numa nota para torná-la tônica.", "射线：从中心（主音）发出十一条射线，每条是一个音程循环：±1 半音（半音阶）、±2 全音、±3 小三度、±4 大三度、±5 四度和五度，顶部是三全音。圆点沿每个循环向外排列。金色：半音与全音；蓝色：三度；绿色：四度与五度；红色：三全音。音阶内的音为实心，当前和弦的音带白色边框。点按一个音可将其设为主音。", "Лучи: из центра (тоники) выходят одиннадцать лучей, каждый — цикл интервалов: ±1 полутон (хроматика), ±2 целых тона, ±3 малые терции, ±4 большие терции, ±5 кварты и квинты, а сверху тритон. Точки идут по каждому циклу наружу. Золотой: хроматика и целые тоны; синий: терции; зелёный: кварты и квинты; красный: тритон. Ноты гаммы закрашены, ноты звучащего аккорда с белой каймой. Нажмите ноту, чтобы сделать её тоникой."],
+    ["Hexágonos: cada celda es una nota. Los seis vecinos de una celda son su quinta hacia cada lado, su tercera mayor hacia cada lado y su tercera menor hacia cada lado. El color indica el intervalo respecto a la tónica; las notas de la escala se ven llenas y las del acorde que suena llevan borde blanco. Toca una celda para ponerla de tónica.", "Hexagons: each cell is a note. The six neighbours of a cell are its fifth on each side, its major third on each side and its minor third on each side. Colour shows the interval from the tonic; scale notes are filled and the notes of the sounding chord have a white border. Tap a cell to make it the tonic.", "Hexágonos: cada célula é uma nota. Os seis vizinhos de uma célula são sua quinta para cada lado, sua terça maior para cada lado e sua terça menor para cada lado. A cor indica o intervalo em relação à tônica; as notas da escala aparecem cheias e as do acorde que soa têm borda branca. Toque numa célula para torná-la tônica.", "六边形：每个格子是一个音。一个格子的六个邻居是它两侧的五度、两侧的大三度和两侧的小三度。颜色表示与主音的音程；音阶内的音为实心，当前和弦的音带白色边框。点按一个格子可将其设为主音。", "Шестиугольники: каждая ячейка — нота. Шесть соседей ячейки — её квинта в обе стороны, большая терция в обе стороны и малая терция в обе стороны. Цвет показывает интервал от тоники; ноты гаммы закрашены, ноты звучащего аккорда с белой каймой. Нажмите ячейку, чтобы сделать её тоникой."],
+    ["Toro: las 12 notas sobre un toro. Una quinta avanza sobre una espiral que da 3 vueltas en un sentido y 1 en el otro y cierra en 12 pasos (la línea dorada); tres terceras mayores cierran una vuelta. El triángulo blanco es el acorde que suena. Toca una nota para ponerla de tónica.", "Torus: the 12 notes on a torus. A fifth moves along a spiral that makes 3 turns one way and 1 the other and closes in 12 steps (the gold line); three major thirds close one turn. The white triangle is the sounding chord. Tap a note to make it the tonic.", "Toro: as 12 notas sobre um toro. Uma quinta avança sobre uma espiral que dá 3 voltas num sentido e 1 no outro e fecha em 12 passos (a linha dourada); três terças maiores fecham uma volta. O triângulo branco é o acorde que soa. Toque numa nota para torná-la tônica.", "环面：12 个音排列在一个环面上。一个五度沿着一条螺旋线前进，这条线一个方向绕 3 圈、另一个方向绕 1 圈，12 步闭合（金色线）；三个大三度闭合一圈。白色三角形是当前和弦。点按一个音可将其设为主音。", "Тор: 12 нот на торе. Квинта идёт по спирали, которая делает 3 оборота в одну сторону и 1 в другую и замыкается за 12 шагов (золотая линия); три большие терции замыкают один оборот. Белый треугольник — звучащий аккорд. Нажмите ноту, чтобы сделать её тоникой."]
+  ].forEach(R);
+
   function tr(k) {
     var d = I18N[LANG], s = (d && d[k] !== undefined) ? d[k] : k;
     for (var i = 1; i < arguments.length; i++) s = s.split("{" + (i - 1) + "}").join(String(arguments[i]));
@@ -1298,15 +1329,17 @@ details.adv[open] > summary { padding-bottom: 10px; }
     tresillo: { n: "Tresillo", p: [1, 4, 7, 11, 14], a: [1] },
     motor: { n: "Motor en semicorcheas", p: allSteps(16), a: [1, 5, 9, 13] }
   };
-  var bass = { on: false, root: 9, oct: 2, prog: "m1", cpc: 1, steps: 16, base: [], deg: [], acc: "oct", wave: "saw", cut: 0.45, res: 0.3, env: 0.6, dec: 0.35, glide: 0, vol: 0.8, ch: 1, nextK: 0, g: null, last: null, pat: "", tun: "eq" };
+  var bass = { on: false, root: 9, oct: 2, prog: "m1", cpc: 1, steps: 16, base: [], deg: [], acc: "oct", wave: "saw", cut: 0.45, res: 0.3, env: 0.6, dec: 0.35, glide: 0, vol: 0.8, ch: 1, nextK: 0, g: null, last: null, pat: "", tun: "eq", neg: false };
   (function () { for (var i = 0; i < 16; i++) bass.base.push(0); [1, 4, 7, 9, 12, 15].forEach(function (p) { bass.base[p - 1] = 1; }); bass.base[0] = 2; bass.base[8] = 2; bass.pat = "sinc"; bass.deg = []; for (var j2 = 0; j2 < 16; j2++) bass.deg.push(0); })();
   function progOf(id) { var r = PROGS[0]; PROGS.forEach(function (x) { if (x.id === id) r = x; }); return r; }
   function chordIdxAt(cyc) { return Math.floor(cyc / bass.cpc) % progOf(bass.prog).d.length; }
   function degSemi(pg, absDeg) { return SCALES[pg.sc][((absDeg % 7) + 7) % 7] + 12 * Math.floor(absDeg / 7); }
   function bassRootNote(cyc) { var pg = progOf(bass.prog); return 12 * (bass.oct + 1) + bass.root + degSemi(pg, pg.d[chordIdxAt(cyc)]); }
+  /* Espejo (polo negativo): refleja cada nota sobre el eje entre la tónica y la quinta, conservando el registro */
+  function negNote(n) { if (!bass.neg) return n; var rel = mod(n - bass.root, 12); return n - rel + mod(7 - rel, 12); }
   function bassNoteFor(cyc, step) {
     var pg = progOf(bass.prog), r = pg.d[chordIdxAt(cyc)], st = bass.base[step];
-    return 12 * (bass.oct + 1) + bass.root + degSemi(pg, r + (bass.deg[step] || 0)) + (st === 2 ? (bass.acc === "fifth" ? 7 : 12) : 0);
+    return negNote(12 * (bass.oct + 1) + bass.root + degSemi(pg, r + (bass.deg[step] || 0)) + (st === 2 ? (bass.acc === "fifth" ? 7 : 12) : 0));
   }
   function mtof(n) { return 440 * Math.pow(2, (n - 69) / 12); }
   /* Temperamento justo de 5 límites respecto a la tónica del bajo: desviación en centésimos de cada semitono sobre la afinación igual */
@@ -3271,6 +3304,7 @@ details.adv[open] > summary { padding-bottom: 10px; }
     pg.d.forEach(function (d, k) { var ci = chordInfo(k), sp = document.createElement("span"); sp.textContent = ci.num + " · " + ci.name; if (k === idx) sp.className = "now"; box.appendChild(sp); });
     bassDirty = true;
   }
+  var theoryHits = [];
   var cssC = { t: 0, accent: "#f2c14e", line: "#2a3550" };
   function cssNow() {
     var n = performance.now();
@@ -3282,11 +3316,14 @@ details.adv[open] > summary { padding-bottom: 10px; }
     var d = window.devicePixelRatio || 1, w = Math.round(c.clientWidth * d);
     if (c.width !== w) { c.width = w; c.height = w; }
     var x = c.getContext("2d"), S = c.width, col = cssNow(), cx = S / 2, R = S * 0.36;
-    x.clearRect(0, 0, S, S);
+    x.clearRect(0, 0, S, S); theoryHits = [];
     var pg = progOf(bass.prog), sc = SCALES[pg.sc], inScale = {};
     sc.forEach(function (v) { inScale[(bass.root + v) % 12] = true; });
     if ($("bCircle").value === "tonnetz") { drawTonnetz(x, S, d, col, inScale, chordIdx); return; }
     if ($("bCircle").value === "liss") { drawLiss(x, S, d, col, chordIdx); return; }
+    if ($("bCircle").value === "rays") { drawRays(x, S, d, col, chordIdx); return; }
+    if ($("bCircle").value === "hex") { drawHex(x, S, d, col, chordIdx); return; }
+    if ($("bCircle").value === "torus") { drawTorus(x, S, d, col, chordIdx); return; }
     var fifths = $("bCircle").value === "fifths";
     function pos(pc) { var q = fifths ? (pc * 7) % 12 : pc, a = -Math.PI / 2 + q * Math.PI / 6; return [cx + R * Math.cos(a), cx + R * Math.sin(a)]; }
     x.lineWidth = d; x.strokeStyle = col.line; x.beginPath(); x.arc(cx, cx, R, 0, Math.PI * 2); x.stroke();
@@ -3409,6 +3446,87 @@ details.adv[open] > summary { padding-bottom: 10px; }
       x.fillStyle = MIR; x.fillText(tr("Espejo (relativo)") + ": " + mname + " · " + tr("eje del tritono") + " " + axisTxt, cx, S * 0.955);
     } else { x.fillStyle = theme.muted; x.fillText(tr("Acorde disminuido: sin espejo"), cx, S * 0.955); }
   }
+  /* ---------- Vistas por ciclos de intervalos: rayos, hexágonos y toro (PROPUESTO) ---------- */
+  var IVC = ["#ffffff", "#c9a24a", "#e0bf6a", "#4f86d6", "#7aa8ea", "#6fae6a", "#d9603b"];
+  function ivColor(rel) { rel = mod(rel, 12); return IVC[Math.min(rel, 12 - rel)]; }
+  function theoryCtx(chordIdx) {
+    var pg = progOf(bass.prog), inScale = {}, inCh = {}, info = chordInfo(chordIdx >= 0 ? chordIdx : 0);
+    SCALES[pg.sc].forEach(function (v) { inScale[(bass.root + v) % 12] = true; });
+    info.pcs.forEach(function (pc) { inCh[pc] = true; });
+    return { pg: pg, inScale: inScale, inCh: inCh, info: info };
+  }
+  function theoryHead(x, S, d, tc) {
+    x.textAlign = "left"; x.textBaseline = "middle"; x.fillStyle = theme.fg; x.font = "600 " + (18 * d) + "px 'IBM Plex Mono', monospace"; x.fillText(tc.info.name, 0.04 * S, 0.05 * S);
+    x.fillStyle = theme.muted; x.font = (12 * d) + "px 'IBM Plex Mono', monospace"; x.fillText(tc.info.num + " · " + tr(tc.pg.g), 0.04 * S, 0.092 * S);
+    if (bass.neg) { x.textAlign = "right"; x.fillStyle = "#7aa2ff"; x.fillText(tr("Espejo activo"), 0.96 * S, 0.05 * S); }
+    x.textAlign = "center";
+  }
+  function theoryShape(x, px, py, rad, hex) {
+    x.beginPath();
+    if (!hex) { x.arc(px, py, rad, 0, Math.PI * 2); return; }
+    for (var k = 0; k < 6; k++) { var a = Math.PI / 6 + k * Math.PI / 3; if (k) x.lineTo(px + rad * Math.cos(a), py + rad * Math.sin(a)); else x.moveTo(px + rad * Math.cos(a), py + rad * Math.sin(a)); }
+    x.closePath();
+  }
+  function theoryDot(x, d, col, px, py, rad, pc, tc, fs, hex) {
+    var rel = mod(pc - bass.root, 12), on = !!tc.inScale[pc], ic = !!tc.inCh[pc];
+    theoryShape(x, px, py, rad, hex); x.globalAlpha = ic ? 1 : (on ? 0.72 : 0.16); x.fillStyle = ivColor(rel); x.fill(); x.globalAlpha = 1;
+    if (ic) { x.strokeStyle = "#ffffff"; x.lineWidth = 2 * d; x.stroke(); }
+    if (rel === 0) { theoryShape(x, px, py, rad + 3 * d, hex); x.strokeStyle = col.accent; x.lineWidth = 2 * d; x.stroke(); }
+    x.fillStyle = (on || ic) ? "#000" : theme.muted; x.font = fs + "px 'IBM Plex Mono', monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(noteLabel(pc), px, py);
+    theoryHits.push({ x: px, y: py, r: Math.max(rad * 1.15, 10 * d), pc: pc });
+  }
+  function drawRays(x, S, d, col, chordIdx) {
+    var tc = theoryCtx(chordIdx), cx = S / 2, cy = S * 0.55, R = S * 0.38, ORD = [6, 5, 4, 3, 2, 1, -1, -2, -3, -4, -5], rad = S * 0.021, i, j;
+    theoryHead(x, S, d, tc);
+    ORD.forEach(function (s, idx) {
+      var a = -Math.PI / 2 + idx * 2 * Math.PI / ORD.length;
+      x.strokeStyle = ivColor(s); x.globalAlpha = 0.5; x.lineWidth = d; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); x.stroke(); x.globalAlpha = 1;
+      x.fillStyle = theme.muted; x.font = (10 * d) + "px 'IBM Plex Mono', monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(s === 6 ? "6" : (s > 0 ? "+" + s : "−" + (-s)), cx + (R + 0.055 * S) * Math.cos(a), cy + (R + 0.055 * S) * Math.sin(a));
+    });
+    ORD.forEach(function (s, idx) {
+      var a = -Math.PI / 2 + idx * 2 * Math.PI / ORD.length, n = s === 6 ? 1 : 6;
+      for (j = 1; j <= n; j++) {
+        var rj = (s === 6 ? 3 : j) / 6 * R;
+        theoryDot(x, d, col, cx + rj * Math.cos(a), cy + rj * Math.sin(a), rad, mod(bass.root + s * j, 12), tc, 9 * d, false);
+      }
+    });
+    theoryDot(x, d, col, cx, cy, rad * 1.35, bass.root % 12, tc, 11 * d, false);
+  }
+  function drawHex(x, S, d, col, chordIdx) {
+    var tc = theoryCtx(chordIdx), u = S * 0.125, i0 = mod(7 * bass.root, 12), c0, cx = S / 2, cy = S * 0.55, hr = u * 0.56, i, j;
+    if (i0 > 6) i0 -= 12;
+    c0 = tonXY(i0, 0);
+    theoryHead(x, S, d, tc);
+    for (i = -14; i <= 14; i++) for (j = -14; j <= 14; j++) {
+      var p = tonXY(i, j), px = cx + (p[0] - c0[0]) * u, py = cy + (p[1] - c0[1]) * u;
+      if (px < hr || px > S - hr || py < S * 0.13 || py > S - hr) continue;
+      theoryDot(x, d, col, px, py, hr, mod(7 * i + 4 * j, 12), tc, 13 * d, true);
+    }
+  }
+  function drawTorus(x, S, d, col, chordIdx) {
+    var tc = theoryCtx(chordIdx), t = performance.now() / 1000, cx = S / 2, cy = S * 0.56, Rm = S * 0.27, rm = S * 0.12, ry = t * 0.35, rx = 0.95;
+    var cyw = Math.cos(ry), syw = Math.sin(ry), cxr = Math.cos(rx), sxr = Math.sin(rx), k, m;
+    theoryHead(x, S, d, tc);
+    function P(th, ph) {
+      var X = (Rm + rm * Math.cos(ph)) * Math.cos(th), Y = (Rm + rm * Math.cos(ph)) * Math.sin(th), Z = rm * Math.sin(ph);
+      var X1 = X * cyw - Y * syw, Y1 = X * syw + Y * cyw, Y2 = Y1 * cxr - Z * sxr, Z2 = Y1 * sxr + Z * cxr, sc = 3.6 * Rm / (3.6 * Rm - Z2);
+      return { x: cx + X1 * sc, y: cy + Y2 * sc, z: Z2, s: sc };
+    }
+    x.strokeStyle = col.line; x.lineWidth = d; x.globalAlpha = 0.55;
+    for (k = 0; k < 24; k++) { x.beginPath(); for (m = 0; m <= 36; m++) { var q = P(k / 24 * 2 * Math.PI, m / 36 * 2 * Math.PI); if (m) x.lineTo(q.x, q.y); else x.moveTo(q.x, q.y); } x.stroke(); }
+    for (k = 0; k < 12; k++) { x.beginPath(); for (m = 0; m <= 60; m++) { var q2 = P(m / 60 * 2 * Math.PI, k / 12 * 2 * Math.PI); if (m) x.lineTo(q2.x, q2.y); else x.moveTo(q2.x, q2.y); } x.stroke(); }
+    x.globalAlpha = 1;
+    x.strokeStyle = IVC[2]; x.lineWidth = 2 * d; x.beginPath();
+    for (m = 0; m <= 240; m++) { var q3 = P(m / 240 * 6 * Math.PI, m / 240 * 2 * Math.PI); if (m) x.lineTo(q3.x, q3.y); else x.moveTo(q3.x, q3.y); }
+    x.stroke();
+    var pts = [];
+    for (var pc = 0; pc < 12; pc++) { var ii = mod(7 * pc, 12), q4 = P(2 * Math.PI * ((ii % 4) / 4), 2 * Math.PI * ii / 12); q4.pc = pc; pts.push(q4); }
+    var ch = tc.info.pcs.map(function (pc) { return pts[mod(pc, 12)]; });
+    x.strokeStyle = "#ffffff"; x.lineWidth = 2 * d; x.beginPath(); x.moveTo(ch[0].x, ch[0].y); x.lineTo(ch[1].x, ch[1].y); x.lineTo(ch[2].x, ch[2].y); x.closePath(); x.stroke();
+    pts.sort(function (a, b) { return a.z - b.z; });
+    pts.forEach(function (q5) { theoryDot(x, d, col, q5.x, q5.y, S * 0.026 * q5.s, q5.pc, tc, 10 * d * q5.s, false); });
+  }
   /* ---------- Lissajous: razón de cada intervalo del acorde; la figura gira según su desviación de la razón pura ---------- */
   var LRAT = { 2: [9, 8], 3: [6, 5], 4: [5, 4], 5: [4, 3], 6: [45, 32], 7: [3, 2], 8: [8, 5] };
   function lissFig(x, ox, oy, h, n1, n2, d, col, t, big) {
@@ -3436,7 +3554,7 @@ details.adv[open] > summary { padding-bottom: 10px; }
     x.fillText(tr("3ª–5ª") + " " + s2.txt, S * 0.73, S * 0.925); x.fillText(s2.cents, S * 0.73, S * 0.965);
   }
   function theoryTick(now) {
-    if ($("bCircle").value === "liss") bassDirty = true;
+    var cv0 = $("bCircle").value; if (cv0 === "liss" || cv0 === "torus") bassDirty = true;
     var ci = -1;
     if (state.playing && bass.on && ctx) ci = chordIdxAt(Math.floor(curPhase(now)));
     var key = ci + "|" + bass.prog + "|" + bass.root + "|" + $("bCircle").value;
@@ -3513,11 +3631,11 @@ details.adv[open] > summary { padding-bottom: 10px; }
   }
   function bassData() {
     return { on: bass.on, root: bass.root, oct: bass.oct, prog: bass.prog, cpc: bass.cpc, steps: bass.steps, base: bass.base.slice(), deg: bass.deg.slice(), acc: bass.acc, wave: bass.wave,
-      cut: bass.cut, res: bass.res, env: bass.env, dec: bass.dec, glide: bass.glide, vol: bass.vol, ch: bass.ch, pat: bass.pat, tun: bass.tun };
+      cut: bass.cut, res: bass.res, env: bass.env, dec: bass.dec, glide: bass.glide, vol: bass.vol, ch: bass.ch, pat: bass.pat, tun: bass.tun, neg: bass.neg };
   }
   function bassSyncUI() {
     $("bOn").checked = bass.on; $("bRoot").value = String(bass.root); $("bOct").value = String(bass.oct); $("bProg").value = bass.prog; $("bCpc").value = String(bass.cpc);
-    $("tMode").value = bass.tun; $("bSteps").value = String(bass.steps); $("bAcc").value = bass.acc; $("bWave").value = bass.wave; $("bPat").value = bass.pat || "";
+    $("tMode").value = bass.tun; $("tNeg").checked = !!bass.neg; $("bSteps").value = String(bass.steps); $("bAcc").value = bass.acc; $("bWave").value = bass.wave; $("bPat").value = bass.pat || "";
     $("bCut").value = Math.round(bass.cut * 100); $("bRes").value = Math.round(bass.res * 100); $("bEnv").value = Math.round(bass.env * 100);
     $("bDec").value = Math.round(bass.dec * 100); $("bGlide").value = Math.round(bass.glide * 100); $("bVol").value = Math.round(bass.vol * 100); $("bCh").value = String(bass.ch);
     if (bass.g) bass.g.gain.value = bass.vol * 0.7;
@@ -3533,7 +3651,7 @@ details.adv[open] > summary { padding-bottom: 10px; }
     for (var i = 0; i < bass.steps; i++) { bass.base.push(Array.isArray(o.base) ? nz(o.base[i], 0, 2, 0) | 0 : 0); bass.deg.push(Array.isArray(o.deg) ? nz(o.deg[i], 0, 7, 0) | 0 : 0); }
     bass.acc = o.acc === "fifth" ? "fifth" : "oct"; bass.wave = ["saw", "sqr", "sub"].indexOf(o.wave) >= 0 ? o.wave : "saw";
     bass.cut = nz(o.cut, 0, 1, 0.45); bass.res = nz(o.res, 0, 1, 0.3); bass.env = nz(o.env, 0, 1, 0.6); bass.dec = nz(o.dec, 0.05, 1, 0.35);
-    bass.glide = nz(o.glide, 0, 1, 0); bass.vol = nz(o.vol, 0, 1, 0.8); bass.ch = nz(o.ch, 0, 15, 1) | 0; bass.pat = o.pat || ""; bass.tun = o.tun === "just" ? "just" : "eq";
+    bass.glide = nz(o.glide, 0, 1, 0); bass.vol = nz(o.vol, 0, 1, 0.8); bass.ch = nz(o.ch, 0, 15, 1) | 0; bass.pat = o.pat || ""; bass.tun = o.tun === "just" ? "just" : "eq"; bass.neg = !!o.neg;
     bassSyncUI(); resyncBass();
   }
 
@@ -3549,16 +3667,22 @@ details.adv[open] > summary { padding-bottom: 10px; }
     { id: "tens", n: "Tritono tenso", mode: "alt", chord: "dim", steps: 16, oct: 2, base: 3, rhy: "gal", gate: 0.3, wave: "sqr", cut: 0.5, res: 0.45, env: 0.6, dec: 0.25, vol: 0.5 },
     { id: "pow", n: "Quintas rodantes", mode: "up", chord: "pow", steps: 16, oct: 3, base: 3, rhy: "all", gate: 0.35, wave: "saw", cut: 0.45, res: 0.25, env: 0.5, dec: 0.25, vol: 0.55 }
   ];
-  var arp = { on: false, mode: "up", chord: "tri", steps: 16, oct: 2, base: 3, rhy: "all", gate: 0.5, wave: "saw", cut: 0.5, res: 0.25, env: 0.5, dec: 0.3, vol: 0.6, ch: 2, nextK: 0, g: null, pre: "" };
+  var arp = { on: false, mode: "up", cyc: 5, chord: "tri", steps: 16, oct: 2, base: 3, rhy: "all", gate: 0.5, wave: "saw", cut: 0.5, res: 0.25, env: 0.5, dec: 0.3, vol: 0.6, ch: 2, nextK: 0, g: null, pre: "" };
   function arpNotes(cyc) {
     var pg = progOf(bass.prog), r = pg.d[chordIdxAt(cyc)], root = 12 * (arp.base + 1) + bass.root;
     var chrom = { dim: [0, 3, 6], dim7: [0, 3, 6, 9], trit: [0, 6] }[arp.chord], out = [];
+    if (arp.mode === "cyc") {
+      var rt0 = root + degSemi(pg, r), cn = { 1: 12, 2: 6, 3: 4, 4: 3, 5: 12, 6: 2 }[arp.cyc] || 12;
+      for (var o0 = 0; o0 < arp.oct; o0++) for (var i0 = 0; i0 < cn; i0++) out.push(rt0 + mod(arp.cyc * i0, 12) + 12 * o0);
+      return out;
+    }
     if (chrom) { var rt = root + degSemi(pg, r); for (var o2 = 0; o2 < arp.oct; o2++) chrom.forEach(function (s) { out.push(rt + s + 12 * o2); }); return out; }
     var degs = { tri: [0, 2, 4], sev: [0, 2, 4, 6], pow: [0, 4], sus: [0, 3, 4], add9: [0, 2, 4, 8] }[arp.chord] || [0, 2, 4];
     for (var o = 0; o < arp.oct; o++) degs.forEach(function (d) { out.push(root + degSemi(pg, r + d) + 12 * o); });
     return out;
   }
-  function arpNoteAt(cyc, kk) {
+  function arpNoteAt(cyc, kk) { return negNote(arpNoteRaw(cyc, kk)); }
+  function arpNoteRaw(cyc, kk) {
     var n = arpNotes(cyc), L = n.length, m = arp.mode, seq, i;
     if (m === "rand") return n[((Math.imul(kk + 1, 2654435761) ^ Math.imul(cyc + 7, 40503)) >>> 0) % L];
     if (m === "down") seq = n.slice().reverse();
@@ -3604,11 +3728,11 @@ details.adv[open] > summary { padding-bottom: 10px; }
   }
   function resyncArp() { if (ctx && state.playing) arp.nextK = Math.ceil(curPhase(ctx.currentTime + 0.01) * arp.steps); }
   function arpData() {
-    return { on: arp.on, mode: arp.mode, chord: arp.chord, steps: arp.steps, oct: arp.oct, base: arp.base, rhy: arp.rhy, gate: arp.gate, wave: arp.wave,
+    return { on: arp.on, mode: arp.mode, cyc: arp.cyc, chord: arp.chord, steps: arp.steps, oct: arp.oct, base: arp.base, rhy: arp.rhy, gate: arp.gate, wave: arp.wave,
       cut: arp.cut, res: arp.res, env: arp.env, dec: arp.dec, vol: arp.vol, ch: arp.ch, pre: arp.pre };
   }
   function arpSyncUI() {
-    $("aOn").checked = arp.on; $("aMode").value = arp.mode; $("aChord").value = arp.chord; $("aSteps").value = String(arp.steps); $("aOct").value = String(arp.oct);
+    $("aOn").checked = arp.on; $("aMode").value = arp.mode; $("aCyc").value = String(arp.cyc); $("aChord").value = arp.chord; $("aSteps").value = String(arp.steps); $("aOct").value = String(arp.oct);
     $("aBase").value = String(arp.base); $("aRhy").value = arp.rhy; $("aGate").value = Math.round(arp.gate * 100); $("aWave").value = arp.wave;
     $("aCut").value = Math.round(arp.cut * 100); $("aRes").value = Math.round(arp.res * 100); $("aEnv").value = Math.round(arp.env * 100);
     $("aDec").value = Math.round(arp.dec * 100); $("aVol").value = Math.round(arp.vol * 100); $("aCh").value = String(arp.ch); $("aPre").value = arp.pre || "";
@@ -3618,7 +3742,7 @@ details.adv[open] > summary { padding-bottom: 10px; }
     if (!o || typeof o !== "object") return;
     function nz(v, lo, hi, d) { v = +v; return v >= lo && v <= hi ? v : d; }
     function pk(v, list, d) { return list.indexOf(v) >= 0 ? v : d; }
-    arp.on = !!o.on; arp.mode = pk(o.mode, ["up", "down", "ud", "alt", "rand"], "up"); arp.chord = pk(o.chord, ["tri", "sev", "pow", "sus", "add9", "dim", "dim7", "trit"], "tri");
+    arp.on = !!o.on; arp.mode = pk(o.mode, ["up", "down", "ud", "alt", "rand", "cyc"], "up"); arp.cyc = pk(+o.cyc, [1, 2, 3, 4, 5, 6], 5); arp.chord = pk(o.chord, ["tri", "sev", "pow", "sus", "add9", "dim", "dim7", "trit"], "tri");
     arp.steps = [8, 12, 16, 24, 32].indexOf(+o.steps) >= 0 ? +o.steps : 16; arp.oct = nz(o.oct, 1, 3, 2) | 0; arp.base = nz(o.base, 2, 5, 3) | 0;
     arp.rhy = ARHY[o.rhy] ? o.rhy : "all"; arp.gate = nz(o.gate, 0.1, 1, 0.5); arp.wave = pk(o.wave, ["saw", "sqr", "tri"], "saw");
     arp.cut = nz(o.cut, 0, 1, 0.5); arp.res = nz(o.res, 0, 1, 0.25); arp.env = nz(o.env, 0, 1, 0.5); arp.dec = nz(o.dec, 0.05, 1, 0.3);
@@ -3639,6 +3763,7 @@ details.adv[open] > summary { padding-bottom: 10px; }
     $("aOn").addEventListener("change", function () { arp.on = $("aOn").checked; resyncArp(); if (!arp.on) allNotesOff(); });
     $("aPre").addEventListener("change", function () { if ($("aPre").value) arpPreset($("aPre").value, true); else arp.pre = ""; });
     $("aMode").addEventListener("change", function () { arp.mode = $("aMode").value; cust(); });
+    $("aCyc").addEventListener("change", function () { arp.cyc = +$("aCyc").value; cust(); });
     $("aChord").addEventListener("change", function () { arp.chord = $("aChord").value; cust(); });
     $("aSteps").addEventListener("change", function () { arp.steps = +$("aSteps").value; resyncArp(); cust(); });
     $("aOct").addEventListener("change", function () { arp.oct = +$("aOct").value; cust(); });
@@ -3707,7 +3832,17 @@ details.adv[open] > summary { padding-bottom: 10px; }
     else { bass.base[step] = 1; bass.deg[step] = deg; }
     bass.pat = ""; $("bPat").value = ""; renderBassGrid(); bassDirty = true;
   });
-  $("bCircle").addEventListener("change", function () { bassDirty = true; $("bTonNote").hidden = $("bCircle").value !== "tonnetz"; $("bLissNote").hidden = $("bCircle").value !== "liss"; });
+  $("bCircle").addEventListener("change", function () {
+    var v = $("bCircle").value; bassDirty = true;
+    $("bTonNote").hidden = v !== "tonnetz"; $("bLissNote").hidden = v !== "liss"; $("bRayNote").hidden = v !== "rays"; $("bHexNote").hidden = v !== "hex"; $("bTorNote").hidden = v !== "torus";
+  });
+  $("tNeg").addEventListener("change", function () { bass.neg = $("tNeg").checked; bassDirty = true; });
+  $("bTheory").addEventListener("pointerdown", function (e) {
+    var c = $("bTheory"), rc = c.getBoundingClientRect(), k = c.width / rc.width, px = (e.clientX - rc.left) * k, py = (e.clientY - rc.top) * k, best = null, bd = 1e12;
+    theoryHits.forEach(function (h) { var dd = (h.x - px) * (h.x - px) + (h.y - py) * (h.y - py); if (dd < h.r * h.r && dd < bd) { bd = dd; best = h; } });
+    if (!best) return;
+    $("bRoot").value = String(best.pc); $("bRoot").dispatchEvent(new Event("change"));
+  });
   function relabelBass() {
     Array.prototype.forEach.call($("bRoot").options, function (o) { o.textContent = tr(NOTE_ES[+o.value]); });
     Array.prototype.forEach.call($("bProg").querySelectorAll("optgroup"), function (g, i) { var seen = []; PROGS.forEach(function (pg) { if (seen.indexOf(pg.g) < 0) seen.push(pg.g); }); g.label = tr(seen[i]); });
